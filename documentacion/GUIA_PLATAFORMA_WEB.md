@@ -252,6 +252,23 @@ Tendría que aparecer el formulario *"Elegir localidad…"*.
 > Podés guardar `http://localhost:3000` como favorito del navegador: es la
 > dirección que vas a usar siempre.
 
+### Alternativa: todo desde la terminal (opcional)
+
+Los pasos de las secciones 4 y 5 también se pueden hacer escribiendo comandos,
+por ejemplo para ver por separado la descarga y la ejecución. En una terminal:
+
+```bash
+mkdir balance-hidrico && cd balance-hidrico
+curl -O https://raw.githubusercontent.com/CRC-SAS/balance-hidrico/main/docker-compose.yml
+docker compose pull      # descarga las dos imágenes
+docker images            # lista las imágenes descargadas
+docker compose up -d     # crea y arranca los contenedores
+docker compose ps        # muestra el estado de api y frontend
+```
+
+`docker compose up -d` por sí solo ya descarga lo que falte, así que `pull` es
+opcional. En Windows (PowerShell) escribí `curl.exe` en lugar de `curl`.
+
 ## 6. Usar la plataforma
 
 La plataforma corre **un escenario** (una combinación de lugar, suelo, cultivo,
@@ -358,6 +375,19 @@ aplican a los dos programas a la vez.
 
 > **Si apagás la computadora:** la plataforma se reinicia sola cuando vuelva a
 > abrirse Docker Desktop, salvo que la hayas detenido vos con **Stop**.
+
+**Equivalentes por terminal (opcional).** Desde la carpeta donde está el
+`docker-compose.yml`:
+
+| Quiero… | Comando |
+|---|---|
+| **Ver los mensajes** | `docker compose logs api` (o `docker compose logs frontend`) |
+| **Detener** la plataforma | `docker compose stop` |
+| **Volver a iniciarla** | `docker compose start` |
+| **Quitar los contenedores** | `docker compose down` |
+
+`docker compose down` borra los contenedores pero no las imágenes; para
+liberar también ese espacio, ver la sección 9.
 
 **Actualizar a la última versión.** Cuando CRC-SAS publica una versión nueva
 (por ejemplo, con datos de clima más recientes), tu copia no cambia sola. Para
