@@ -15,6 +15,10 @@
 #   Rscript scripts/simular.R scripts/escenario_ejemplo.yml
 #   Rscript scripts/simular.R /ruta/a/otro_escenario.yml
 #
+# Uso interactivo (RStudio): abrir este archivo con la raiz del repo como
+# directorio de trabajo y ejecutarlo por partes (Ctrl+Enter o Cmd+Enter).
+# Sin argumentos usa scripts/escenario_ejemplo.yml.
+#
 # El YAML de configuracion tiene estas claves:
 #   clima:      ruta al CSV de clima (para leer_clima_csv()). Relativa a la
 #               ubicacion del propio YAML si no es absoluta.
@@ -47,6 +51,12 @@ source("scripts/lib_simular.R")
 # --- 0) Leer YAML de configuracion ------------------------------------------
 
 args <- commandArgs(trailingOnly = TRUE)
+if (length(args) == 0 && interactive()) {
+  # Uso interactivo (por ejemplo, ejecutando el script por partes en RStudio):
+  # sin argumentos se usa el escenario de ejemplo. Cambiar esta ruta para
+  # simular otro escenario.
+  args <- "scripts/escenario_ejemplo.yml"
+}
 if (length(args) != 1) {
   rlang::abort("Uso: Rscript scripts/simular.R <config.yml> (ver scripts/escenario_ejemplo.yml)")
 }

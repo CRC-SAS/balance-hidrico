@@ -39,8 +39,8 @@ cada paso, ver el [`MANUAL_TECNICO.md`](MANUAL_TECNICO.md).
     en la Terminal).
   - Linux: `build-essential` y las librerías de desarrollo habituales
     (`libcurl4-openssl-dev`, `libssl-dev`, `libxml2-dev`).
-- Opcional: **RStudio** (<https://posit.co/download/rstudio-desktop/>) como
-  entorno de trabajo.
+- Recomendado: **RStudio** (<https://posit.co/download/rstudio-desktop/>) como
+  entorno de trabajo. En el webinar todo se hace desde RStudio.
 
 ## 2. Descargar el repositorio
 
@@ -57,7 +57,9 @@ cd balance-hidrico
 > **Toda esta guía asume que el directorio de trabajo es la carpeta raíz del
 > repositorio** (la que contiene `DESCRIPTION`, `R/` y `scripts/`). Los scripts
 > usan rutas relativas a esa carpeta. En una terminal, usá `cd`; en RStudio,
-> abrí el proyecto o usá `setwd("ruta/a/balance-hidrico")`.
+> navegá a la carpeta en el panel **Files** y usá **More → Set As Working
+> Directory** (o `setwd("ruta/a/balance-hidrico")`). `getwd()` confirma el
+> resultado.
 
 ## 3. Instalar el paquete
 
@@ -348,9 +350,27 @@ Desde una terminal, en la carpeta raíz del repositorio:
 Rscript scripts/simular.R scripts/escenario_ejemplo.yml
 ```
 
-(En RStudio: pestaña **Terminal**. En Windows, `Rscript` debe estar en el
-`PATH`; si no, usá la ruta completa, por ejemplo
-`"C:\Program Files\R\R-4.3.0\bin\Rscript.exe"`.)
+(En Windows, `Rscript` debe estar en el `PATH`; si no, usá la ruta completa,
+por ejemplo `"C:\Program Files\R\R-4.3.0\bin\Rscript.exe"`.)
+
+**Desde RStudio, por partes** (recomendado para ir verificando cada paso): con la
+carpeta del repositorio como directorio de trabajo, abrí `scripts/simular.R` y
+ejecutalo de a un bloque seleccionándolo y apretando `Ctrl + Enter` (`Cmd + Enter`
+en Mac). Sin argumentos, el script usa `scripts/escenario_ejemplo.yml`. Después
+de cada parte podés revisar en la Console, por ejemplo `str(config$escenario)`,
+`head(inputs$clima_completo)`, `resultado$hitos` y `list.files("salidas")`.
+
+**Desde RStudio, todo de una vez**, sin abrir una terminal: escribí en la
+**Console**
+
+```r
+escenario <- "scripts/escenario_ejemplo.yml"
+system2(file.path(R.home("bin"), "Rscript"), c("scripts/simular.R", escenario))
+```
+
+`system2()` llama al `Rscript` que viene con R, usando la ruta que R ya conoce,
+así que no depende del `PATH`. Los mensajes aparecen en la misma Console y
+devuelve `0` si todo salió bien.
 
 Para correr tu propio escenario: copiá y editá el YAML (sección 4.4) y
 pasale la ruta del nuevo archivo.
