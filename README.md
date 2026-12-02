@@ -39,6 +39,7 @@ El clima de entrada es el de una estación meteorológica; cuando la serie tiene
 | [`documentacion/ARQUITECTURA.md`](documentacion/ARQUITECTURA.md) | **Ingeniería de software:** estructura del código, contratos de datos, API, frontend, Docker y CI/CD, pruebas |
 | [`documentacion/GUIA_PLATAFORMA_WEB.md`](documentacion/GUIA_PLATAFORMA_WEB.md) | **Caso de uso sencillo:** instalar Docker y usar la plataforma web |
 | [`documentacion/GUIA_USO_R.md`](documentacion/GUIA_USO_R.md) | **Caso de uso avanzado:** instalar el paquete y correr escenarios y lotes desde R |
+| [`documentacion/ARCHIVOS_SALIDA.md`](documentacion/ARCHIVOS_SALIDA.md) | **Referencia de resultados:** cada archivo de salida y cada una de sus columnas |
 
 ## 2. Casos de uso
 
