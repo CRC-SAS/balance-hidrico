@@ -18,10 +18,11 @@ cada paso, ver el [`MANUAL_TECNICO.md`](MANUAL_TECNICO.md).
 4. [Archivos de entrada](#4-archivos-de-entrada)
 5. [Correr un escenario](#5-correr-un-escenario)
 6. [Correr un lote de escenarios](#6-correr-un-lote-de-escenarios)
-7. [Preparar el clima: ETo y relleno de huecos](#7-preparar-el-clima-eto-y-relleno-de-huecos)
-8. [Regenerar la base de la plataforma web](#8-regenerar-la-base-de-la-plataforma-web)
-9. [Verificar la instalación: tests](#9-verificar-la-instalación-tests)
-10. [Errores frecuentes](#10-errores-frecuentes)
+7. [Archivos de salida](#7-archivos-de-salida)
+8. [Preparar el clima: ETo y relleno de huecos](#8-preparar-el-clima-eto-y-relleno-de-huecos)
+9. [Regenerar la base de la plataforma web](#9-regenerar-la-base-de-la-plataforma-web)
+10. [Verificar la instalación: tests](#10-verificar-la-instalación-tests)
+11. [Errores frecuentes](#11-errores-frecuentes)
 
 ---
 
@@ -77,7 +78,7 @@ install.packages(c(
 # Dependencias de los scripts de corrida (scripts/)
 install.packages(c("tidyr", "readxl", "devtools"))
 
-# Solo si vas a regenerar la base de la plataforma web (sección 8)
+# Solo si vas a regenerar la base de la plataforma web (sección 9)
 install.packages(c("DBI", "RSQLite"))
 ```
 
@@ -158,7 +159,7 @@ corresponder a la misma estación.
 | `eto` | no\* | Evapotranspiración de referencia diaria (mm) |
 
 \* `pp` y `eto` son opcionales para leer el archivo, pero **el balance hídrico
-las necesita**. Si el CSV no trae `eto`, calculala antes (sección 7).
+las necesita**. Si el CSV no trae `eto`, calculala antes (sección 8).
 
 ```csv
 station_id,date,tx,tn,tm,pp,eto
@@ -277,7 +278,7 @@ Libro de Excel con **seis hojas**, con estos nombres exactos y estas columnas:
 | Hoja | Columnas | Contenido |
 |---|---|---|
 | `estaciones` | `omm_id`, `nombre`, `longitud`, `latitud` | **Una sola fila**: el lote usa una única estación |
-| `clima` | `omm_id`, `fecha`, `tmax`, `tmin`, `tmed`, `prcp` | Clima diario de la estación. Los huecos (`NA`) se rellenan automáticamente (sección 7) |
+| `clima` | `omm_id`, `fecha`, `tmax`, `tmin`, `tmed`, `prcp` | Clima diario de la estación. Los huecos (`NA`) se rellenan automáticamente (sección 8) |
 | `suelos` | `suelo`, `U`, `DR`, `CN`, `kl`, `Um` | Una fila por suelo |
 | `horizontes` | `suelo`, `Horiz`, `PFH`, `PMP`, `CC`, `Sat` | Una fila por horizonte de cada suelo. `PFH` en metros |
 | `cultivares` | `cultivo`, `cultivar`, `parametro`, `valor`, `unidad` | Parámetros en formato largo (ver abajo) |
@@ -394,6 +395,8 @@ Salidas escritas en:        salidas/trigo_87480_1983-05-30_salidas.csv
 | `*_serie_diaria.csv` | 1 por día desde la emergencia | `date`, `doy`, `tm` (temperatura media), `fp` (fotoperíodo, h), `ut_simple_acum` (unidades térmicas acumuladas), `profundidad_radical_m` (raíz potencial, m) y `kcb` |
 | `*_balance_diario.csv` | 1 por día desde `fecha_inicio_balance` | El balance del suelo, unas 80 columnas (ver abajo) |
 | `*_salidas.csv` | 1 | Las salidas del método (ver abajo) |
+
+La lista completa está en [`ARCHIVOS_SALIDA.md`](ARCHIVOS_SALIDA.md).
 
 **Columnas principales del balance diario.** Los sufijos `_1`, `_2`, … indican
 el horizonte del suelo (1 = superficial).
@@ -546,7 +549,7 @@ Rscript scripts/simular_batch.R scripts/batch_ejemplo.yml
 
 El script:
 
-1. Lee el xlsx, **rellena los huecos de clima** y calcula la `ETo` (sección 7).
+1. Lee el xlsx, **rellena los huecos de clima** y calcula la `ETo` (sección 8).
 2. Arma la grilla `escenarios × años` e informa cuántas simulaciones son.
 3. Simula una por una, mostrando el avance:
 
@@ -618,7 +621,15 @@ salidas |>
 - El lote es reproducible: con la misma semilla (`semilla_imputacion`) y los
   mismos datos produce siempre los mismos resultados.
 
-## 7. Preparar el clima: ETo y relleno de huecos
+## 7. Archivos de salida
+
+La descripción de **cada archivo de salida y de cada una de sus columnas**
+(unidades, significado y particularidades), tanto de un escenario como de un
+lote, está en un documento aparte:
+
+➡️ **[Archivos de salida: descripción de cada columna](ARCHIVOS_SALIDA.md)**
+
+## 8. Preparar el clima: ETo y relleno de huecos
 
 El balance hídrico necesita `pp` y `eto` completos en todos los días de la
 ventana de simulación. El paquete ofrece dos utilidades de preparación del
@@ -626,7 +637,7 @@ clima (las ecuaciones y el procedimiento están en la sección 3 del
 [manual técnico](MANUAL_TECNICO.md#3-preparación-del-clima)). El **lote las
 aplica automáticamente**; en un escenario individual las usás vos.
 
-### 7.1 Calcular la ETo
+### 8.1 Calcular la ETo
 
 Si tu CSV de clima no trae `eto`, calculala con Hargreaves-Samani a partir de
 las temperaturas y la latitud de la estación:
@@ -641,7 +652,7 @@ clima$eto <- calcular_eto_hargreaves(
 )
 ```
 
-### 7.2 Rellenar huecos de clima
+### 8.2 Rellenar huecos de clima
 
 Si la serie tiene días sin dato **entre** observaciones reales, el balance
 hídrico (que es secuencial) queda inválido. `completar_gaps_clima()` rellena
@@ -666,7 +677,7 @@ Condiciones y comportamiento:
 - Calculá `eto` **después** de rellenar los huecos: la función no modifica la
   columna `eto`.
 
-## 8. Regenerar la base de la plataforma web
+## 9. Regenerar la base de la plataforma web
 
 La plataforma web lee un archivo `balance_hidrico.sqlite` que ya viene en el
 repositorio. Solo hay que regenerarlo para **cambiar el catálogo o actualizar
@@ -691,7 +702,7 @@ vez**, de modo que la plataforma no lo recalcula en cada consulta. Para que la
 plataforma publicada use la base nueva hay que volver a construir las imágenes
 (ver [`ARQUITECTURA.md`](ARQUITECTURA.md#9-despliegue-docker-y-cicd)).
 
-## 9. Verificar la instalación: tests
+## 10. Verificar la instalación: tests
 
 El paquete trae una batería de pruebas automáticas. Con el directorio de
 trabajo en la raíz del repositorio:
@@ -704,7 +715,7 @@ devtools::check()   # verificación completa del paquete (más lenta)
 Si `devtools::test()` termina sin fallas, la instalación y el método funcionan
 como se espera.
 
-## 10. Errores frecuentes
+## 11. Errores frecuentes
 
 **`Error: there is no package called 'xxx'`.**
 Falta instalar una dependencia: `install.packages("xxx")` (sección 3.1).
@@ -740,7 +751,7 @@ o ampliá el clima.
 **Resultados `NA` en el balance (o `NaN`).**
 Faltan datos de `pp` o `eto` en algún día de la ventana: el balance es
 secuencial y un día sin dato contamina el resto. Rellená los huecos y calculá
-la ETo (sección 7).
+la ETo (sección 8).
 
 **En el lote: `El archivo de condiciones iniciales ... no existe` o `la hoja
 'estaciones' tiene N filas`.**
